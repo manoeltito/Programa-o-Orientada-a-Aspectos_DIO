@@ -1,0 +1,72 @@
+
+//Atenção lembrar que Spring Framework (AOP real no mercado) 
+//Classe abstrata Conta
+
+public abstract class Conta {
+    protected double saldo;
+
+    public Conta(double saldoInicial) {
+        this.saldo = saldoInicial;
+    }
+
+    public double getSaldo() {
+        return saldo;
+    }
+
+    public void sacar(double valor) {
+        saldo -= valor;
+        System.out.println("Saque realizado: " + valor);
+    }
+}
+
+
+//Conta Corrente
+public class ContaCorrente extends Conta {
+
+    public ContaCorrente(double saldoInicial) {
+        super(saldoInicial);
+    }
+}
+
+
+//Poupança
+public class ContaPoupanca extends Conta {
+
+    public ContaPoupanca(double saldoInicial) {
+        super(saldoInicial);
+    }
+}
+
+
+//Classe main
+public class Main {
+    public static void main(String[] args) {
+
+        Conta c1 = new ContaCorrente(100);
+        Conta c2 = new ContaPoupanca(50);
+
+        c1.sacar(80);   // OK
+        c2.sacar(100);  // Deve gerar erro via AOP
+    }
+}
+
+
+//Criar a verificação de saldo como aspecto (transversal)
+//AOP com AspectJ
+
+public aspect VerificacaoSaldoAspect {
+
+    // Pointcut: intercepta qualquer saque
+    pointcut saque(Conta conta, double valor):
+        execution(void Conta.sacar(double)) &&
+        this(conta) && args(valor);
+
+    // Advice BEFORE (antes da execução)
+    before(Conta conta, double valor): saque(conta, valor) {
+
+        if (conta.getSaldo() < valor) {
+            System.out.println("ERRO: Saldo insuficiente!");
+            throw new RuntimeException("Saldo insuficiente");
+        }
+    }
+}
